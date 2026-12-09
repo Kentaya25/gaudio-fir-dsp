@@ -1,0 +1,15 @@
+[package]
+name = "firdsp-asio"
+description = "Pilote ASIO « FIR DSP ASIO » : s'intercale devant le vrai pilote et applique la correction"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+firdsp-core = { path = "../firdsp-core" }
+firdsp-asio-sys = { path = "../firdsp-asio-sys" }
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"

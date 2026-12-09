@@ -1,0 +1,10 @@
+[package]
+name = "firdsp-core"
+description = "Cœur DSP de FIR DSP : convolution partitionnée, biquads, import rePhase/REW/Equalizer APO"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+realfft = "3"
+thiserror = "2"

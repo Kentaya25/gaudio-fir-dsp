@@ -1,0 +1,8 @@
+[package]
+name = "firdsp-asio-sys"
+description = "Définitions ASIO (interface IASIO, structures, formats d'échantillons) et accès registre, sans SDK"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
