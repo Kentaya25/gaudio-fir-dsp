@@ -1,8 +1,9 @@
-//! Application FIR DSP : on choisit la carte, on glisse ses filtres sur les sorties, c'est appliqué en direct.
+//! Application Gaudio FIR DSP : on choisit la carte, on glisse ses filtres sur les sorties, c'est appliqué en direct.
 
 #![windows_subsystem = "windows"]
 
 mod analysis;
+mod theme;
 mod windows_sync;
 
 use std::collections::HashMap;
@@ -19,29 +20,23 @@ use firdsp_asio_sys::FIRDSP_ASIO_NAME;
 use firdsp_core::eqtext::looks_like_eq_text;
 
 use analysis::{analyze, OutputView};
+use theme::*;
 
-const GREEN: Color32 = Color32::from_rgb(46, 160, 67);
-const RED: Color32 = Color32::from_rgb(200, 70, 60);
-const AMBER: Color32 = Color32::from_rgb(220, 160, 40);
-const PALETTE: [Color32; 6] = [
-    Color32::from_rgb(80, 160, 255),
-    Color32::from_rgb(255, 120, 90),
-    Color32::from_rgb(120, 210, 120),
-    Color32::from_rgb(220, 170, 60),
-    Color32::from_rgb(190, 120, 230),
-    Color32::from_rgb(90, 210, 210),
-];
+const GREEN: Color32 = SIGNAL;
+const RED: Color32 = ALERTE;
+const AMBER: Color32 = ATTENTION;
+
 
 fn main() -> eframe::Result {
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_title("FIR DSP")
+            .with_title("Gaudio FIR DSP")
             .with_inner_size([960.0, 760.0])
             .with_min_inner_size([640.0, 480.0])
             .with_drag_and_drop(true),
         ..Default::default()
     };
-    eframe::run_native("FIR DSP", options, Box::new(|cc| Ok(Box::new(App::new(cc)))))
+    eframe::run_native("Gaudio FIR DSP", options, Box::new(|cc| Ok(Box::new(App::new(cc)))))
 }
 
 struct App {
@@ -146,10 +141,8 @@ fn elevated(args: &[String]) -> String {
 
 impl App {
     fn new(cc: &eframe::CreationContext<'_>) -> Self {
-        cc.egui_ctx.set_visuals(egui::Visuals::dark());
-        let mut style = (*cc.egui_ctx.style()).clone();
-        style.spacing.item_spacing = egui::vec2(8.0, 6.0);
-        cc.egui_ctx.set_style(style);
+        theme::install(&cc.egui_ctx);
+
 
         let path = config::config_path();
         let (cfg, note) = match config::load(&path) {
@@ -237,7 +230,7 @@ impl App {
 
     fn integration_ui(&mut self, ui: &mut egui::Ui) {
         let busy = self.integ.busy.as_ref().map(|b| b.0.clone());
-        egui::Frame::group(ui.style()).show(ui, |ui| {
+        egui::Frame::none().fill(SURFACE).rounding(2.0).inner_margin(egui::Margin::same(10.0)).show(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.add_enabled_ui(busy.is_none(), |ui| {
                 // ASIO
@@ -259,9 +252,9 @@ impl App {
                         AsioHook::Off => {
                             let target = self.saved.target.clone();
                             if target.is_empty() {
-                                ui.label(RichText::new("choisissez d'abord la carte son").color(Color32::GRAY));
+                                ui.label(RichText::new("choisissez d'abord la carte son").color(EFFACE));
                             } else {
-                                ui.label(RichText::new("à choisir sur « FIR DSP ASIO » dans chaque logiciel").color(Color32::GRAY));
+                                ui.label(RichText::new("à choisir sur « FIR DSP ASIO » dans chaque logiciel").color(EFFACE));
                                 if ui
                                     .button(format!("Faire passer « {target} » par FIR DSP"))
                                     .on_hover_text("Les logiciels réglés sur cette carte passeront par FIR DSP, sans rien changer chez eux")
@@ -435,15 +428,22 @@ impl eframe::App for App {
         ctx.request_repaint_after(Duration::from_millis(250));
 
         // ── En-tête : ON/OFF et état ──
-        egui::TopBottomPanel::top("top").show(ctx, |ui| {
-            ui.add_space(8.0);
+        egui::TopBottomPanel::top("top")
+            .frame(egui::Frame::none().fill(CREUX).inner_margin(egui::Margin::symmetric(16.0, 0.0)))
+            .show_separator_line(false)
+            .show(ctx, |ui| {
+            let full = ui.max_rect();
+            ui.painter().line_segment([full.left_bottom(), full.right_bottom()], egui::Stroke::new(1.0_f32, TRAIT));
+            ui.add_space(10.0);
             ui.horizontal(|ui| {
-                ui.label(RichText::new("FIR DSP").size(26.0).strong());
-                ui.add_space(16.0);
-                let (txt, col) = if self.cfg.enabled { ("CORRECTION  ON", GREEN) } else { ("CORRECTION  OFF", RED) };
-                let b = egui::Button::new(RichText::new(txt).size(16.0).strong().color(Color32::WHITE))
-                    .fill(col)
-                    .min_size(egui::vec2(190.0, 34.0));
+                theme::brand(ui, "FIR DSP");
+                ui.add_space(18.0);
+                let on = self.cfg.enabled;
+                let txt = if on { "Correction  ON" } else { "Correction  OFF" };
+                let b = egui::Button::new(RichText::new(txt).font(egui::FontId::new(15.0, strong())).color(if on { FOND } else { RED }))
+                    .fill(if on { GREEN } else { SURFACE })
+                    .stroke(egui::Stroke::new(1.5_f32, if on { GREEN } else { RED }))
+                    .min_size(egui::vec2(180.0, 34.0));
                 if ui.add(b).on_hover_text("Active ou coupe la correction, en direct et sans clic").clicked() {
                     self.cfg.enabled = !self.cfg.enabled;
                     self.changed_at = Some(Instant::now() - Duration::from_secs(1)); // immédiat
@@ -474,7 +474,7 @@ impl eframe::App for App {
                         AsioHook::On { driver, .. } => format!("ASIO : en attente d'un logiciel audio réglé sur « {driver} »"),
                         _ => "ASIO : en attente (logiciel réglé sur « FIR DSP ASIO »)".into(),
                     };
-                    ui.label(RichText::new(txt).color(Color32::GRAY));
+                    ui.label(RichText::new(txt).color(EFFACE));
                 }
             }
             if let Some(w) = self.integ.windows.clone() {
@@ -499,17 +499,20 @@ impl eframe::App for App {
                         }
                     }
                     None if w.intact => {
-                        ui.label(RichText::new("Son Windows : en attente (aucun son joué sur cette sortie pour l'instant)").color(Color32::GRAY));
+                        ui.label(RichText::new("Son Windows : en attente (aucun son joué sur cette sortie pour l'instant)").color(EFFACE));
                     }
                     None => {
                         ui.label(RichText::new("Son Windows : désactivé par Windows ou par le pilote de la carte, réinstallez-le ci-dessous").color(AMBER));
                     }
                 }
             }
-            ui.add_space(6.0);
+            ui.add_space(10.0);
         });
 
-        egui::TopBottomPanel::bottom("bottom").show(ctx, |ui| {
+        egui::TopBottomPanel::bottom("bottom")
+            .frame(egui::Frame::none().fill(CREUX).inner_margin(egui::Margin::symmetric(16.0, 4.0)))
+            .show_separator_line(false)
+            .show(ctx, |ui| {
             ui.horizontal(|ui| {
                 ui.label(RichText::new(&self.save_note.0).color(self.save_note.1));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -520,11 +523,10 @@ impl eframe::App for App {
             });
         });
 
-        egui::CentralPanel::default().show(ctx, |ui| {
+        egui::CentralPanel::default().frame(egui::Frame::none().fill(FOND).inner_margin(egui::Margin::symmetric(16.0, 4.0))).show(ctx, |ui| {
             egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
                 // ── Carte son ──
-                ui.add_space(6.0);
-                ui.label(RichText::new("Carte son").size(18.0).strong());
+                theme::section(ui, "Carte son", "");
                 ui.horizontal(|ui| {
                     let label = if self.cfg.target.is_empty() { "Choisissez votre carte…".to_string() } else { self.cfg.target.clone() };
                     let mut changed = false;
@@ -558,19 +560,11 @@ impl eframe::App for App {
                 }
 
                 // ── Intégration ──
-                ui.add_space(12.0);
-                ui.horizontal(|ui| {
-                    ui.label(RichText::new("Sans rien rebrancher").size(18.0).strong());
-                    ui.label(RichText::new("vos logiciels gardent la carte choisie ; le bouton ON/OFF suffit").color(Color32::GRAY));
-                });
+                theme::section(ui, "Sans rien rebrancher", "vos logiciels gardent la carte choisie ; le bouton ON/OFF suffit");
                 self.integration_ui(ui);
 
                 // ── Sorties ──
-                ui.add_space(12.0);
-                ui.horizontal(|ui| {
-                    ui.label(RichText::new("Sorties à corriger").size(18.0).strong());
-                    ui.label(RichText::new("glissez vos fichiers rePhase / REW sur une sortie").color(Color32::GRAY));
-                });
+                theme::section(ui, "Sorties à corriger", "glissez vos fichiers rePhase / REW sur une sortie");
                 let hovering = ctx.input(|i| !i.raw.hovered_files.is_empty());
                 let pointer = ctx.input(|i| i.pointer.latest_pos());
                 let live = self.live().cloned();
@@ -582,7 +576,7 @@ impl eframe::App for App {
                     let view = self.view(&o);
                     let color = PALETTE[i % PALETTE.len()];
                     let highlight = hovering && pointer.is_some_and(|p| self.card_rects.get(i).is_some_and(|r| r.contains(p)));
-                    let mut frame = egui::Frame::group(ui.style());
+                    let mut frame = egui::Frame::none().fill(SURFACE).rounding(2.0).inner_margin(egui::Margin::same(10.0)).outer_margin(egui::Margin::symmetric(0.0, 3.0));
                     if highlight {
                         frame = frame.stroke(egui::Stroke::new(2.0_f32, color)).fill(ui.visuals().faint_bg_color);
                     }
@@ -590,7 +584,8 @@ impl eframe::App for App {
                         ui.set_width(ui.available_width());
                         let out = &mut self.cfg.outputs[i];
                         ui.horizontal(|ui| {
-                            ui.label(RichText::new("■").color(color));
+                            let (sq, _) = ui.allocate_exact_size(egui::vec2(10.0, 10.0), egui::Sense::hover());
+                            ui.painter().rect_filled(sq, 1.0, color);
                             ui.label(RichText::new("Sortie").strong());
                             changed |= ui.add(egui::DragValue::new(&mut out.channel).range(1..=64)).changed();
                             ui.add_space(12.0);
@@ -611,7 +606,7 @@ impl eframe::App for App {
                                         ui.label(RichText::new(short(p)).strong()).on_hover_text(p.as_str());
                                     }
                                     None => {
-                                        ui.label(RichText::new(if is_fir { "aucun filtre FIR" } else { "aucun EQ" }).color(Color32::GRAY));
+                                        ui.label(RichText::new(if is_fir { "aucun filtre FIR" } else { "aucun EQ" }).color(EFFACE));
                                     }
                                 }
                                 let title = if is_fir { "Filtre FIR (rePhase, REW…)" } else { "Filtres REW ou config Equalizer APO" };
@@ -641,7 +636,7 @@ impl eframe::App for App {
                             });
                         }
                         for l in &view.lines {
-                            ui.label(RichText::new(l).small().color(Color32::LIGHT_GRAY));
+                            ui.label(RichText::new(l).small().color(DISCRET));
                         }
                         for p in &view.problems {
                             ui.label(RichText::new(format!("⚠ {p}")).small().color(AMBER));
@@ -676,8 +671,7 @@ impl eframe::App for App {
                 }
 
                 // ── Courbe ──
-                ui.add_space(12.0);
-                ui.label(RichText::new(format!("Courbe de correction ({} Hz)", analysis::group(self.rate() as usize))).size(18.0).strong());
+                theme::section(ui, &format!("Courbe de correction ({} Hz)", analysis::group(self.rate() as usize)), "");
                 type Curve = (String, Color32, Vec<[f64; 2]>, Vec<Vec<[f64; 2]>>);
                 let curves: Vec<Curve> = (0..self.cfg.outputs.len())
                     .filter_map(|i| {
@@ -755,7 +749,7 @@ impl eframe::App for App {
 
         if ctx.input(|i| !i.raw.hovered_files.is_empty()) {
             egui::Area::new(egui::Id::new("drop_hint")).anchor(egui::Align2::CENTER_BOTTOM, [0.0, -40.0]).show(ctx, |ui| {
-                ui.label(RichText::new("Déposez le fichier sur la sortie voulue").size(18.0).strong().background_color(Color32::from_black_alpha(200)));
+                ui.label(RichText::new("Déposez le fichier sur la sortie voulue").font(egui::FontId::new(17.0, strong())).color(FOND).background_color(ENCRE));
             });
         }
 
