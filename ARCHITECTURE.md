@@ -1,8 +1,11 @@
-# FIR DSP — Architecture (v0.2)
+# Gaudio FIR DSP — Conception
+
+Note de conception : certaines idées (profils, zone de notification, rééchantillonnage des filtres) ne sont pas
+encore réalisées. L'état réel est dans le [README](README.md).
 
 Objectif : une app Windows **simple** qui applique une correction FIR + EQ (exports rePhase, REW, Equalizer APO)
 **directement sur la carte son**, sans câble virtuel, pour le son de Windows **et** pour les applis ASIO.
-Zéro euro versé à Microsoft.
+Aucune signature payante n'est nécessaire.
 
 Parcours utilisateur visé :
 
@@ -15,7 +18,7 @@ Parcours utilisateur visé :
 
 ## 1. Principe : s'insérer dans les deux chemins qui mènent déjà à la carte
 
-Sur ton PC, le son atteint l'Orion par **deux chemins**, et le pilote Antelope les mixe lui-même :
+Le son atteint la carte par **deux chemins**, que son pilote mixe lui-même (exemple avec une carte Antelope) :
 
 ```
  Applis Windows (YouTube, Spotify, jeux…)            Applis ASIO (foobar, JRiver, DAW…)
@@ -106,46 +109,9 @@ Sur ton PC, le son atteint l'Orion par **deux chemins**, et le pilote Antelope l
 | Interface | `egui` / `eframe` + `tray-icon` |
 | Outils de build | Rust (rustup), Visual Studio Build Tools (charge C++), LLVM/clang |
 
-## 6. Étapes
+## 6. Risques connus
 
-1. **Cœur DSP + tests** : convolution partitionnée, biquads, import rePhase/REW/APO, vérifiés contre une
-   convolution de référence.
-2. **Proxy ASIO** (le plus simple à brancher, pas besoin des droits admin hors enregistrement) : foobar →
-   FIR DSP ASIO → Orion. Test d'écoute et mesure REW en boucle.
-3. **APO** sur `Orion Playback 1/2` : tout le son Windows corrigé. Installateur avec sauvegarde/restauration.
-4. **Interface** : scan, choix des sorties, glisser-déposer, zone de notification.
-5. **Finition** : profils, courbes de réponse, mises à jour.
-
-## 7. Risques connus
-
-- Certains pilotes « pro » désactivent les améliorations audio Windows : à vérifier sur l'Orion (test rapide à l'étape 3).
+- Certains pilotes « pro » désactivent les améliorations audio Windows.
 - Les grosses mises à jour de Windows peuvent réinitialiser l'enregistrement de l'APO → l'app le détecte et le
   réinstalle.
 - Proxy ASIO : un pilote ASIO n'accepte souvent qu'un client à la fois ; c'est déjà le cas aujourd'hui.
-
-## 8. Environnement constaté (2026-12-08)
-
-- Sorties Windows actives : `Orion Studio Synergy Core Playback 1/2, 3/4, 5/6, 7/8`.
-- Pilote ASIO cible : `Orion Studio Synergy Core` (+ Audient, Antelope Thunderbolt…).
-- Equalizer APO : non installé. VB-Cable : installé mais **non utilisé** par ce projet.
-- Rust 1.100, Visual Studio 2022 Build Tools, LLVM 23 : installés.
-- Orion via ASIO : 48 kHz, Int32, tampon préféré 128, 24 entrées / 24 sorties, `outputReady` non pris en charge.
-
-## 9. État d'avancement (2026-12-08)
-
-| Brique | Dossier | État |
-|---|---|---|
-| Cœur DSP (WAV/TXT, REW/APO, biquads, convolution, préampli auto) | `crates/firdsp-core` | ✅ testé |
-| Définitions ASIO sans SDK (vtable IASIO, registre, formats) | `crates/firdsp-asio-sys` | ✅ testé |
-| Pilote proxy « FIR DSP ASIO » (DLL COM) | `crates/firdsp-asio` | ✅ testé en silence sur l'Orion, pas encore enregistré dans Windows |
-| Outil `firdsp` (info, apply, asio list/probe/config) | `crates/firdsp-cli` | ✅ |
-| APO (son Windows) | — | à faire |
-| Interface graphique | — | à faire |
-
-Mesure sur l'Orion (tampon 128, FIR 65 536 taps + 3 biquads × 2 sorties) : 100 % des cycles reçus,
-pire traitement 274 µs = 10 % du temps disponible. Latence annoncée : 112 + 32 767 échantillons.
-
-Configuration du pilote : `%APPDATA%\FIR DSP\config.toml` (`firdsp asio config` l'ouvre).
-Journal : `%APPDATA%\FIR DSP\driver.log`.
-Limites actuelles : hôtes 64 bits uniquement ; filtre à la fréquence de la carte (`{rate}` dans le chemin
-pour fournir un fichier par fréquence) ; config relue à chaque démarrage audio du logiciel.
