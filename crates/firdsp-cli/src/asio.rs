@@ -79,7 +79,7 @@ pub fn probe(name: Option<&str>, dll: Option<&Path>, config: Option<&Path>, seco
     let mut drv = match (dll, name) {
         (Some(path), _) => AsioDriver::load_from_dll(path, &FIRDSP_ASIO_CLSID)?,
         (None, Some(n)) => AsioDriver::load_by_name(n)?,
-        (None, None) => bail!("indiquez un nom de pilote ou --dll"),
+        (None, None) => bail!("indique un nom de pilote ou --dll"),
     };
     if !drv.init(unsafe { GetDesktopWindow() }) {
         bail!("init refusé : {}", drv.error_message());

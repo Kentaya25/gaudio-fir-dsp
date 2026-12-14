@@ -215,7 +215,7 @@ fn info_impulse(imp: &Impulse, ir_rate: Option<u32>) {
     println!("Réponse impulsionnelle");
     match sr {
         Some(sr) => println!("  Fréquence      : {sr} Hz"),
-        None => println!("  Fréquence      : inconnue (fichier texte) — précisez --ir-rate"),
+        None => println!("  Fréquence      : inconnue (fichier texte) — précise --ir-rate"),
     }
     println!("  Canaux         : {}", imp.channels.len());
     for (c, h) in imp.channels.iter().enumerate() {
@@ -308,7 +308,7 @@ fn apply(
     let load_checked = |p: &Path| -> Result<Impulse> {
         let imp = load_impulse(p).with_context(|| format!("lecture de {}", p.display()))?;
         let ir_sr = imp.sample_rate.or(ir_rate).with_context(|| {
-            format!("fréquence de {} inconnue : précisez --ir-rate", p.display())
+            format!("fréquence de {} inconnue : précise --ir-rate", p.display())
         })?;
         if ir_sr != sr {
             bail!(
@@ -391,7 +391,7 @@ fn apply(
     let peak_db = 20.0 * (peak as f64).max(1e-12).log10();
     println!("Crête de sortie : {peak_db:+.2} dBFS");
     if peak > 1.0 {
-        println!("⚠ La sortie dépasse 0 dBFS : en temps réel ça écrêterait. Utilisez --auto-preamp ou --preamp.");
+        println!("⚠ La sortie dépasse 0 dBFS : en temps réel ça écrêterait. Utilise --auto-preamp ou --preamp.");
     }
     Ok(())
 }

@@ -184,7 +184,7 @@ fn asio_key() -> String {
 
 fn register() -> Result<(), String> {
     let path = own_dll_path().ok_or("chemin de la DLL introuvable")?;
-    let err = |e: i32| format!("écriture du registre refusée (code {e}) : lancez en administrateur");
+    let err = |e: i32| format!("écriture du registre refusée (code {e}) : lance en administrateur");
     let k = RegKey::create(HKEY_LOCAL_MACHINE, &clsid_key()).map_err(err)?;
     k.set_string(None, FIRDSP_ASIO_NAME).map_err(err)?;
     let k = RegKey::create(HKEY_LOCAL_MACHINE, &format!("{}\\InprocServer32", clsid_key())).map_err(err)?;

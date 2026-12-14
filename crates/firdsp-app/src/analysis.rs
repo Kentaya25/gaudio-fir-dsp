@@ -66,7 +66,7 @@ pub fn analyze(o: &OutputConfig, cfg: &Config, rate: u32) -> OutputView {
                             )),
                             // .dbl / .bin / texte : le fichier ne porte pas sa fréquence, c'est normal.
                             None => v.lines.push(format!(
-                                "Fréquence : celle de la carte ({} Hz) · gardez la même dans rePhase",
+                                "Fréquence : celle de la carte ({} Hz) · garde la même dans rePhase",
                                 group(rate as usize)
                             )),
                             _ => {}
@@ -116,7 +116,7 @@ pub fn analyze(o: &OutputConfig, cfg: &Config, rate: u32) -> OutputView {
     } else if cfg.auto_preamp {
         line += " (compensé par le préampli automatique)";
     } else {
-        line += " — risque d'écrêtage : activez le préampli automatique";
+        line += " — risque d'écrêtage : active le préampli automatique";
     }
     v.lines.push(line);
 

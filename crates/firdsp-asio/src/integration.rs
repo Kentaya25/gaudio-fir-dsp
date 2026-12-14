@@ -61,7 +61,7 @@ pub fn real_asio_clsid(name: &str) -> Result<Guid, String> {
     }
     match asio_hook() {
         AsioHook::On { driver, original } if driver.eq_ignore_ascii_case(name) => Ok(original),
-        _ => Err(format!("« {name} » pointe vers FIR DSP mais l'identifiant d'origine est perdu : réinstallez le pilote de la carte")),
+        _ => Err(format!("« {name} » pointe vers FIR DSP mais l'identifiant d'origine est perdu : réinstalle le pilote de la carte")),
     }
 }
 

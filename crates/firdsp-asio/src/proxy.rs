@@ -365,7 +365,7 @@ fn watch(p: *mut Proxy, stop: &AtomicBool) {
 fn reload(p: &Proxy, old: Option<&Config>, cfg: &Config) {
     p.bypass_target.store(!cfg.enabled, Release);
     if old.is_some_and(|o| !o.target.eq_ignore_ascii_case(&cfg.target)) {
-        log("carte changée : relancez l'audio du logiciel pour l'utiliser");
+        log("carte changée : relance l'audio du logiciel pour l'utiliser");
     }
     // Seules les chaînes changent en direct : comparer sans le champ `enabled`.
     let strip = |c: &Config| Config { enabled: true, ..c.clone() };
@@ -387,7 +387,7 @@ fn reload(p: &Proxy, old: Option<&Config>, cfg: &Config) {
     }
     for (c, _) in &plan.items {
         if !channels.contains(c) {
-            log(&format!("sortie {c} : nouvelle sortie, relancez l'audio du logiciel pour l'activer"));
+            log(&format!("sortie {c} : nouvelle sortie, relance l'audio du logiciel pour l'activer"));
         }
     }
     log("réglages appliqués en direct");
@@ -518,13 +518,13 @@ unsafe extern "system" fn init(this: *mut IAsio, sys_handle: *mut c_void) -> Asi
             Ok(c) => c,
             Err(_) if !path.exists() => Config::default(),
             Err(e) => {
-                p.error = format!("Réglages illisibles, ouvrez l'application FIR DSP : {e}");
+                p.error = format!("Réglages illisibles, ouvre l'application FIR DSP : {e}");
                 log(&p.error);
                 return ASIO_FALSE;
             }
         };
         if cfg.target.trim().is_empty() {
-            p.error = "Aucune carte son choisie : ouvrez l'application FIR DSP".into();
+            p.error = "Aucune carte son choisie : ouvre l'application FIR DSP".into();
             log(&p.error);
             return ASIO_FALSE;
         }

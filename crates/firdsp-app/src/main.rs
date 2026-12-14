@@ -252,7 +252,7 @@ impl App {
                         AsioHook::Off => {
                             let target = self.saved.target.clone();
                             if target.is_empty() {
-                                ui.label(RichText::new("choisissez d'abord la carte son").color(EFFACE));
+                                ui.label(RichText::new("choisis d'abord la carte son").color(EFFACE));
                             } else {
                                 ui.label(RichText::new("à choisir sur « FIR DSP ASIO » dans chaque logiciel").color(EFFACE));
                                 if ui
@@ -301,7 +301,7 @@ impl App {
                                 .iter()
                                 .find(|e| Some(&e.id) == self.integ.chosen.as_ref())
                                 .map(short)
-                                .unwrap_or_else(|| "Choisissez la sortie…".into());
+                                .unwrap_or_else(|| "Choisis la sortie…".into());
                             egui::ComboBox::from_id_salt("endpoint").width(220.0).selected_text(label).show_ui(ui, |ui| {
                                 for e in &self.integ.endpoints {
                                     ui.selectable_value(&mut self.integ.chosen, Some(e.id.clone()), short(e));
@@ -321,7 +321,7 @@ impl App {
                 });
             });
             if let Some(what) = busy {
-                ui.label(RichText::new(format!("{what} : acceptez la demande d'autorisation de Windows…")).color(AMBER));
+                ui.label(RichText::new(format!("{what} : accepte la demande d'autorisation de Windows…")).color(AMBER));
             } else if !self.integ.note.0.is_empty() {
                 ui.label(RichText::new(&self.integ.note.0).color(self.integ.note.1));
             }
@@ -502,7 +502,7 @@ impl eframe::App for App {
                         ui.label(RichText::new("Son Windows : en attente (aucun son joué sur cette sortie pour l'instant)").color(EFFACE));
                     }
                     None => {
-                        ui.label(RichText::new("Son Windows : désactivé par Windows ou par le pilote de la carte, réinstallez-le ci-dessous").color(AMBER));
+                        ui.label(RichText::new("Son Windows : désactivé par Windows ou par le pilote de la carte, réinstalle-le ci-dessous").color(AMBER));
                     }
                 }
             }
@@ -528,7 +528,7 @@ impl eframe::App for App {
                 // ── Carte son ──
                 theme::section(ui, "Carte son", "");
                 ui.horizontal(|ui| {
-                    let label = if self.cfg.target.is_empty() { "Choisissez votre carte…".to_string() } else { self.cfg.target.clone() };
+                    let label = if self.cfg.target.is_empty() { "Choisis ta carte…".to_string() } else { self.cfg.target.clone() };
                     let mut changed = false;
                     egui::ComboBox::from_id_salt("target").width(320.0).selected_text(label).show_ui(ui, |ui| {
                         for d in &self.drivers {
@@ -539,7 +539,7 @@ impl eframe::App for App {
                         self.touch();
                     }
                     if self.live().is_some() && self.cfg.target != self.saved.target {
-                        ui.label(RichText::new("relancez l'audio du logiciel pour changer de carte").color(AMBER));
+                        ui.label(RichText::new("relance l'audio du logiciel pour changer de carte").color(AMBER));
                     }
                 });
                 ui.horizontal(|ui| {
@@ -560,11 +560,11 @@ impl eframe::App for App {
                 }
 
                 // ── Intégration ──
-                theme::section(ui, "Sans rien rebrancher", "vos logiciels gardent la carte choisie ; le bouton ON/OFF suffit");
+                theme::section(ui, "Sans rien rebrancher", "tes logiciels gardent la carte choisie ; le bouton ON/OFF suffit");
                 self.integration_ui(ui);
 
                 // ── Sorties ──
-                theme::section(ui, "Sorties à corriger", "glissez vos fichiers rePhase / REW sur une sortie");
+                theme::section(ui, "Sorties à corriger", "glisse tes fichiers rePhase / REW sur une sortie");
                 let hovering = ctx.input(|i| !i.raw.hovered_files.is_empty());
                 let pointer = ctx.input(|i| i.pointer.latest_pos());
                 let live = self.live().cloned();
@@ -644,7 +644,7 @@ impl eframe::App for App {
                         if let Some(s) = &live {
                             if view.has_filters && !s.corrected.contains(&out.channel) {
                                 ui.label(
-                                    RichText::new(format!("Relancez la lecture dans {} pour activer cette sortie", s.host))
+                                    RichText::new(format!("Relance la lecture dans {} pour activer cette sortie", s.host))
                                         .small()
                                         .color(AMBER),
                                 );
@@ -749,7 +749,7 @@ impl eframe::App for App {
 
         if ctx.input(|i| !i.raw.hovered_files.is_empty()) {
             egui::Area::new(egui::Id::new("drop_hint")).anchor(egui::Align2::CENTER_BOTTOM, [0.0, -40.0]).show(ctx, |ui| {
-                ui.label(RichText::new("Déposez le fichier sur la sortie voulue").font(egui::FontId::new(17.0, strong())).color(FOND).background_color(ENCRE));
+                ui.label(RichText::new("Dépose le fichier sur la sortie voulue").font(egui::FontId::new(17.0, strong())).color(FOND).background_color(ENCRE));
             });
         }
 
