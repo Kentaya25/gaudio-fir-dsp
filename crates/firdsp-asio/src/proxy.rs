@@ -528,7 +528,7 @@ unsafe extern "system" fn init(this: *mut IAsio, sys_handle: *mut c_void) -> Asi
             log(&p.error);
             return ASIO_FALSE;
         }
-        if cfg.target.eq_ignore_ascii_case(FIRDSP_ASIO_NAME) {
+        if cfg.target.eq_ignore_ascii_case(FIRDSP_ASIO_NAME) || cfg.target.eq_ignore_ascii_case(firdsp_asio_sys::FIRDSP_ASIO_LEGACY_NAME) {
             p.error = "FIR DSP ne peut pas se choisir lui-même comme carte son".into();
             log(&p.error);
             return ASIO_FALSE;

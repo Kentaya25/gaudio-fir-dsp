@@ -189,7 +189,7 @@ fn register_apo_class(dll: &str) -> Result<(), String> {
     let clsid = FIRDSP_APO_CLSID.to_string();
     let base = format!("SOFTWARE\\Classes\\CLSID\\{clsid}");
     let k = RegKey::create(HKEY_LOCAL_MACHINE, &base).map_err(err("classe COM"))?;
-    k.set_string(None, "FIR DSP (son Windows)").map_err(err("classe COM"))?;
+    k.set_string(None, "Gaudio FIR DSP (son Windows)").map_err(err("classe COM"))?;
     let k = RegKey::create(HKEY_LOCAL_MACHINE, &format!("{base}\\InprocServer32")).map_err(err("classe COM"))?;
     k.set_string(None, dll).map_err(err("classe COM"))?;
     k.set_string(Some("ThreadingModel"), "Both").map_err(err("classe COM"))?;
@@ -197,8 +197,8 @@ fn register_apo_class(dll: &str) -> Result<(), String> {
     let a = RegKey::create(HKEY_LOCAL_MACHINE, &format!("SOFTWARE\\Classes\\AudioEngine\\AudioProcessingObjects\\{clsid}"))
         .map_err(err("moteur audio"))?;
     let e = err("moteur audio");
-    a.set_string(Some("FriendlyName"), "FIR DSP").map_err(&e)?;
-    a.set_string(Some("Copyright"), "FIR DSP").map_err(&e)?;
+    a.set_string(Some("FriendlyName"), "Gaudio FIR DSP").map_err(&e)?;
+    a.set_string(Some("Copyright"), "Gaudio FIR DSP, GPL-3.0").map_err(&e)?;
     a.set_dword("MajorVersion", 1).map_err(&e)?;
     a.set_dword("MinorVersion", 0).map_err(&e)?;
     a.set_dword("Flags", crate::apo::APO_FLAGS).map_err(&e)?;
@@ -277,6 +277,15 @@ pub fn install_windows(endpoint_id: &str, dll: &str) -> Result<(), String> {
     // Les « améliorations audio » de la sortie doivent être actives pour que Windows charge le module.
     fx.set_dword(FX_DISABLE_SYSFX, 0).map_err(&e)?;
     log(&format!("son Windows : module installé sur « {} »", ep.name));
+    restart_audio_service()
+}
+
+/// Après une mise à jour : fait pointer le module du son Windows vers la nouvelle DLL, s'il est installé.
+pub fn refresh_windows_dll(dll: &str) -> Result<(), String> {
+    if windows_install().is_none() {
+        return Ok(());
+    }
+    register_apo_class(dll)?;
     restart_audio_service()
 }
 

@@ -1,6 +1,6 @@
-//! DLL COM du pilote « FIR DSP ASIO ».
+//! DLL COM du pilote « Gaudio FIR DSP ».
 //!
-//! Installation (administrateur) : `regsvr32 firdsp_asio.dll` ; désinstallation : `regsvr32 /u firdsp_asio.dll`.
+//! Installation (administrateur) : l'installateur, ou `regsvr32 firdsp_asio.dll` ; désinstallation : `regsvr32 /u`.
 //! Aucune signature Microsoft n'est nécessaire : un pilote ASIO est une DLL ordinaire chargée par le logiciel audio.
 
 #![cfg(all(windows, target_arch = "x86_64"))]
@@ -16,7 +16,7 @@ use std::ffi::c_void;
 use std::sync::atomic::Ordering;
 
 use firdsp_asio_sys::registry::{delete_tree, RegKey, HKEY_LOCAL_MACHINE};
-use firdsp_asio_sys::{Guid, FIRDSP_ASIO_CLSID, FIRDSP_ASIO_NAME, IID_ICLASSFACTORY, IID_IUNKNOWN};
+use firdsp_asio_sys::{Guid, FIRDSP_ASIO_CLSID, FIRDSP_ASIO_LEGACY_NAME, FIRDSP_ASIO_NAME, IID_ICLASSFACTORY, IID_IUNKNOWN};
 
 const S_OK: i32 = 0;
 const S_FALSE: i32 = 1;
@@ -171,7 +171,7 @@ pub fn own_dll_path() -> Option<String> {
 pub fn app_path() -> Option<std::path::PathBuf> {
     let dll = std::path::PathBuf::from(own_dll_path()?);
     let dir = dll.parent()?;
-    ["FIR DSP.exe", "firdsp-app.exe"].iter().map(|n| dir.join(n)).find(|p| p.exists())
+    ["Gaudio FIR DSP.exe", "FIR DSP.exe", "firdsp-app.exe"].iter().map(|n| dir.join(n)).find(|p| p.exists())
 }
 
 fn clsid_key() -> String {
@@ -184,6 +184,12 @@ fn asio_key() -> String {
 
 fn register() -> Result<(), String> {
     let path = own_dll_path().ok_or("chemin de la DLL introuvable")?;
+    register_driver(&path)
+}
+
+/// Déclare le pilote ASIO servi par la DLL `path` (administrateur). Retire l'ancien nom s'il existe.
+pub fn register_driver(path: &str) -> Result<(), String> {
+    delete_tree(HKEY_LOCAL_MACHINE, &format!("SOFTWARE\\ASIO\\{FIRDSP_ASIO_LEGACY_NAME}"));
     let err = |e: i32| format!("écriture du registre refusée (code {e}) : lance en administrateur");
     let k = RegKey::create(HKEY_LOCAL_MACHINE, &clsid_key()).map_err(err)?;
     k.set_string(None, FIRDSP_ASIO_NAME).map_err(err)?;
@@ -212,6 +218,14 @@ pub extern "system" fn DllRegisterServer() -> i32 {
 pub extern "system" fn DllUnregisterServer() -> i32 {
     delete_tree(HKEY_LOCAL_MACHINE, &asio_key());
     delete_tree(HKEY_LOCAL_MACHINE, &clsid_key());
-    log::log("pilote désenregistré");
+    unregister_driver();
     S_OK
+}
+
+/// Retire la déclaration du pilote ASIO (administrateur).
+pub fn unregister_driver() {
+    delete_tree(HKEY_LOCAL_MACHINE, &format!("SOFTWARE\\ASIO\\{FIRDSP_ASIO_LEGACY_NAME}"));
+    delete_tree(HKEY_LOCAL_MACHINE, &asio_key());
+    delete_tree(HKEY_LOCAL_MACHINE, &clsid_key());
+    log::log("pilote désenregistré");
 }

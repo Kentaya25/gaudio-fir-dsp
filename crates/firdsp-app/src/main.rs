@@ -16,7 +16,7 @@ use firdsp_asio::integration::{self as integ, AsioHook, Endpoint, WindowsInstall
 use eframe::egui::{self, Color32, RichText};
 use egui_plot::{AxisHints, HPlacement, Legend, Line, LineStyle, Plot, PlotPoints};
 use firdsp_asio::config::{self, Config, OutputConfig, Status};
-use firdsp_asio_sys::FIRDSP_ASIO_NAME;
+use firdsp_asio_sys::{FIRDSP_ASIO_LEGACY_NAME, FIRDSP_ASIO_NAME};
 use firdsp_core::eqtext::looks_like_eq_text;
 
 use analysis::{analyze, OutputView};
@@ -33,7 +33,8 @@ fn main() -> eframe::Result {
             .with_title("Gaudio FIR DSP")
             .with_inner_size([960.0, 760.0])
             .with_min_inner_size([640.0, 480.0])
-            .with_drag_and_drop(true),
+            .with_drag_and_drop(true)
+            .with_icon(egui::IconData { rgba: include_bytes!("../assets/gaudio-64.rgba").to_vec(), width: 64, height: 64 }),
         ..Default::default()
     };
     eframe::run_native("Gaudio FIR DSP", options, Box::new(|cc| Ok(Box::new(App::new(cc)))))
@@ -153,7 +154,7 @@ impl App {
         let drivers = firdsp_asio_sys::registry::list_asio_drivers()
             .into_iter()
             .map(|d| d.name)
-            .filter(|n| !n.eq_ignore_ascii_case(FIRDSP_ASIO_NAME))
+            .filter(|n| !n.eq_ignore_ascii_case(FIRDSP_ASIO_NAME) && !n.eq_ignore_ascii_case(FIRDSP_ASIO_LEGACY_NAME))
             .collect();
         let mut app = App {
             saved: cfg.clone(),
@@ -254,7 +255,7 @@ impl App {
                             if target.is_empty() {
                                 ui.label(RichText::new("choisis d'abord la carte son").color(EFFACE));
                             } else {
-                                ui.label(RichText::new("à choisir sur « FIR DSP ASIO » dans chaque logiciel").color(EFFACE));
+                                ui.label(RichText::new("à choisir sur « Gaudio FIR DSP » dans chaque logiciel").color(EFFACE));
                                 if ui
                                     .button(format!("Faire passer « {target} » par FIR DSP"))
                                     .on_hover_text("Les logiciels réglés sur cette carte passeront par FIR DSP, sans rien changer chez eux")
@@ -472,7 +473,7 @@ impl eframe::App for App {
                 None => {
                     let txt = match &self.integ.hook {
                         AsioHook::On { driver, .. } => format!("ASIO : en attente d'un logiciel audio réglé sur « {driver} »"),
-                        _ => "ASIO : en attente (logiciel réglé sur « FIR DSP ASIO »)".into(),
+                        _ => "ASIO : en attente (logiciel réglé sur « Gaudio FIR DSP »)".into(),
                     };
                     ui.label(RichText::new(txt).color(EFFACE));
                 }

@@ -217,9 +217,11 @@ impl fmt::Debug for Guid {
 pub const IID_IUNKNOWN: Guid = Guid::from_u128(0x00000000_0000_0000_C000_000000000046);
 pub const IID_ICLASSFACTORY: Guid = Guid::from_u128(0x00000001_0000_0000_C000_000000000046);
 
-/// Identifiant COM du pilote « FIR DSP ASIO ».
+/// Identifiant COM du pilote « Gaudio FIR DSP ».
 pub const FIRDSP_ASIO_CLSID: Guid = Guid::from_u128(0x6F3C1E2A_8B4D_4E71_9A55_2D7C0B9E4F13);
-pub const FIRDSP_ASIO_NAME: &str = "FIR DSP ASIO";
+pub const FIRDSP_ASIO_NAME: &str = "Gaudio FIR DSP";
+/// Nom du pilote avant la version 0.2 (retiré du registre à l'installation).
+pub const FIRDSP_ASIO_LEGACY_NAME: &str = "FIR DSP ASIO";
 
 pub fn c_buf_to_string(buf: &[c_char]) -> String {
     let bytes: Vec<u8> = buf.iter().take_while(|&&c| c != 0).map(|&c| c as u8).collect();
