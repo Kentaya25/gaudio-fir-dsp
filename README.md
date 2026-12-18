@@ -68,6 +68,12 @@ qui produit `dist\Installer-Gaudio-FIR-DSP-<version>.exe` et son empreinte.
 
 Tests : `cargo test`. Conception : [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## Soutenir
+
+L'outil est gratuit et le restera. S'il te sert, tu peux soutenir son développement :
+[paypal.me/GAmoureux](https://paypal.me/GAmoureux). Les retours (bugs, cartes son testées) aident tout autant :
+ouvre une *issue* sur ce dépôt.
+
 ## Licence
 
 [GPL-3.0](LICENSE) ou ultérieure. Tu peux l'utiliser librement, y compris dans ton travail. Si tu le redistribues,
