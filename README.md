@@ -32,23 +32,26 @@ Limites connues :
 
 ## Installation
 
-Il n'y a pas encore d'installateur. En attendant, il faut compiler :
+1. Télécharge `Installer-Gaudio-FIR-DSP-<version>.exe` dans les *Releases* du dépôt.
+2. Double-clic. L'exe n'est pas signé : Windows SmartScreen peut afficher
+   « Windows a protégé votre ordinateur » ; clique sur **Informations complémentaires**
+   puis **Exécuter quand même**. Accepte ensuite la demande d'administrateur : le pilote
+   audio se déclare pour tout l'ordinateur.
+3. L'appli s'installe dans `C:\Program Files\Gaudio FIR DSP\`, avec un raccourci dans le menu Démarrer.
+   L'installation ne touche pas à ta carte son.
+4. Dans l'appli : choisis ta carte, charge tes filtres, puis active « Logiciels ASIO » et « Son Windows ».
+   Dans tes logiciels audio, choisis le pilote **Gaudio FIR DSP**.
 
-1. Installe [Rust](https://rustup.rs) et les « Build Tools for Visual Studio » (option C++).
-2. Dans le dossier du projet : `cargo build --release`.
-3. Copie dans `C:\Program Files\FIR DSP\` les trois fichiers de `target\release` :
-   `firdsp-app.exe`, `firdsp.exe` et `firdsp_asio.dll`.
-4. Dans une invite de commandes **administrateur** : `regsvr32 "C:\Program Files\FIR DSP\firdsp_asio.dll"`.
-5. Lance `firdsp-app.exe`, choisis ta carte, puis active « Logiciels ASIO » et « Son Windows ».
+Pour vérifier le fichier téléchargé : `Get-FileHash Installer-Gaudio-FIR-DSP-<version>.exe`
+doit donner la même empreinte SHA-256 que le fichier `.sha256` publié à côté.
+
+Une installation de la version 0.1 (`C:\Program Files\FIR DSP`) est reprise et remplacée.
 
 ### Désinstallation
 
-1. Dans la fenêtre : **Désactiver** (Logiciels ASIO) et **Retirer** (Son Windows). La carte retrouve son état d'origine.
-2. En administrateur : `regsvr32 /u "C:\Program Files\FIR DSP\firdsp_asio.dll"`.
-3. Supprime le dossier `C:\Program Files\FIR DSP`.
-
-Fais bien l'étape 1 en premier : sans elle, l'entrée ASIO de ta carte pointerait vers un fichier supprimé.
-
+Paramètres Windows › Applications › Applications installées › **Gaudio FIR DSP** › Désinstaller.
+L'entrée ASIO de ta carte retrouve son pilote d'origine, l'effet du son Windows est retiré et les
+fichiers sont effacés. Tes réglages (`%APPDATA%\FIR DSP`) sont gardés.
 ## Pour les développeurs
 
 | Dossier | Rôle |
@@ -58,8 +61,12 @@ Fais bien l'étape 1 en premier : sans elle, l'entrée ASIO de ta carte pointera
 | `crates/firdsp-asio` | la DLL : pilote ASIO intermédiaire et effet Windows (APO) |
 | `crates/firdsp-app` | la fenêtre (egui) |
 | `crates/firdsp-cli` | outil en ligne de commande `firdsp` |
+| `crates/firdsp-setup` | l'installateur (embarque les trois fichiers ci-dessus) |
 
-Tests : `cargo test --workspace`. Conception : [ARCHITECTURE.md](ARCHITECTURE.md).
+Compiler : `cargo build --release`. Construire l'installateur : `powershell -File packaging\construire.ps1`,
+qui produit `dist\Installer-Gaudio-FIR-DSP-<version>.exe` et son empreinte.
+
+Tests : `cargo test`. Conception : [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Licence
 
