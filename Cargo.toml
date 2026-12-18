@@ -1,9 +1,11 @@
 [workspace]
 resolver = "2"
-members = ["crates/firdsp-core", "crates/firdsp-cli", "crates/firdsp-asio-sys", "crates/firdsp-asio", "crates/firdsp-app"]
+members = ["crates/firdsp-core", "crates/firdsp-cli", "crates/firdsp-asio-sys", "crates/firdsp-asio", "crates/firdsp-app", "crates/firdsp-setup"]
+# L'installateur embarque les autres exe : il se compile à part (packaging\construire.ps1).
+default-members = ["crates/firdsp-core", "crates/firdsp-cli", "crates/firdsp-asio-sys", "crates/firdsp-asio", "crates/firdsp-app"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
 

@@ -912,7 +912,7 @@ checksum = "f35b0b9b788e7109a8eb0607f5c8a13495edee3ef8e246f60f0664a7cd25b277"
 
 [[package]]
 name = "firdsp-app"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "eframe",
  "egui_plot",
@@ -924,7 +924,7 @@ dependencies = [
 
 [[package]]
 name = "firdsp-asio"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "firdsp-asio-sys",
  "firdsp-core",
@@ -934,11 +934,11 @@ dependencies = [
 
 [[package]]
 name = "firdsp-asio-sys"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "firdsp-cli"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -949,10 +949,18 @@ dependencies = [
 
 [[package]]
 name = "firdsp-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "realfft",
  "thiserror 2.0.21",
+]
+
+[[package]]
+name = "firdsp-setup"
+version = "0.2.0"
+dependencies = [
+ "firdsp-asio",
+ "firdsp-asio-sys",
 ]
 
 [[package]]

@@ -1,0 +1,15 @@
+[package]
+name = "firdsp-setup"
+description = "Installateur de Gaudio FIR DSP : un seul exe, installation et désinstallation propres"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+build = "build.rs"
+
+[[bin]]
+name = "Installer-Gaudio-FIR-DSP"
+path = "src/main.rs"
+
+[dependencies]
+firdsp-asio = { path = "../firdsp-asio" }
+firdsp-asio-sys = { path = "../firdsp-asio-sys" }
